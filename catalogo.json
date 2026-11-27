@@ -1,0 +1,122 @@
+[
+  {
+    "product_id": "prod_caruaru_barro_01",
+    "nome": "Casal de Lampiao e Maria Bonita em Barro",
+    "typology": "cerâmica_de_barro",
+    "creative_pole": "Caruaru",
+    "mestre_id": "mestre_caruaru_demo_01",
+    "artisan_name": "Atelie Caruaru 01",
+    "score_base": 0.95,
+    "avaliacao": 4.9
+  },
+  {
+    "product_id": "prod_tracunhaem_barro_04",
+    "nome": "Leao Alado em Ceramica",
+    "typology": "cerâmica_de_barro",
+    "creative_pole": "Tracunhaem",
+    "mestre_id": "mestre_tracunhaem_demo_01",
+    "artisan_name": "Oficina Tracunhaem 01",
+    "score_base": 0.94,
+    "avaliacao": 5.0
+  },
+  {
+    "product_id": "prod_caruaru_vitalino_09",
+    "nome": "Retirantes em Barro",
+    "typology": "cerâmica_de_barro",
+    "creative_pole": "Caruaru",
+    "mestre_id": "mestre_caruaru_demo_01",
+    "artisan_name": "Atelie Caruaru 01",
+    "score_base": 0.89,
+    "avaliacao": 4.8
+  },
+  {
+    "product_id": "prod_petrolina_carranca_02",
+    "nome": "Carranca Esculpida em Madeira 50cm",
+    "typology": "esculpida_em_madeira",
+    "creative_pole": "Petrolina",
+    "mestre_id": "mestre_petrolina_demo_01",
+    "artisan_name": "Atelie Petrolina 01",
+    "score_base": 0.92,
+    "avaliacao": 4.9
+  },
+  {
+    "product_id": "prod_pesqueira_renda_05",
+    "nome": "Toalha de Mesa em Renda Renascenca",
+    "typology": "renda_renascença",
+    "creative_pole": "Pesqueira",
+    "mestre_id": "cooperativa_pesqueira_demo",
+    "artisan_name": "Cooperativa Pesqueira Demo",
+    "score_base": 0.88,
+    "avaliacao": 4.7
+  },
+  {
+    "product_id": "prod_bezerros_papangu_03",
+    "nome": "Mascara Tradicional de Papangu",
+    "typology": "papelagem_e_mascaras",
+    "creative_pole": "Bezerros",
+    "mestre_id": "mestre_bezerros_demo_01",
+    "artisan_name": "Atelie Bezerros 01",
+    "score_base": 0.91,
+    "avaliacao": 4.8
+  },
+  {
+    "product_id": "prod_ibimirim_madeira_07",
+    "nome": "Santo Sao Francisco em Madeira",
+    "typology": "esculpida_em_madeira",
+    "creative_pole": "Ibimirim",
+    "mestre_id": "mestre_ibimirim_demo_01",
+    "artisan_name": "Atelie Ibimirim 01",
+    "score_base": 0.87,
+    "avaliacao": 4.6
+  },
+  {
+    "product_id": "prod_gloria_mamulengo_08",
+    "nome": "Boneco de Mamulengo",
+    "typology": "teatro_de_bonecos",
+    "creative_pole": "Gloria do Goita",
+    "mestre_id": "mestre_gloria_demo_01",
+    "artisan_name": "Grupo Mamulengo Demo",
+    "score_base": 0.90,
+    "avaliacao": 4.9
+  },
+  {
+    "product_id": "prod_bezerros_xilogravura_10",
+    "nome": "Xilogravura Feira Nordestina",
+    "typology": "xilogravura",
+    "creative_pole": "Bezerros",
+    "mestre_id": "mestre_bezerros_demo_02",
+    "artisan_name": "Atelie Xilogravura Demo",
+    "score_base": 0.93,
+    "avaliacao": 4.9
+  },
+  {
+    "product_id": "prod_passira_renda_06",
+    "nome": "Caminho de Mesa em Renda de Bilro",
+    "typology": "renda_de_bilro",
+    "creative_pole": "Passira",
+    "mestre_id": "cooperativa_passira_demo",
+    "artisan_name": "Cooperativa Passira Demo",
+    "score_base": 0.86,
+    "avaliacao": 4.5
+  },
+  {
+    "product_id": "prod_tracunhaem_barro_11",
+    "nome": "Boi em Ceramica",
+    "typology": "cerâmica_de_barro",
+    "creative_pole": "Tracunhaem",
+    "mestre_id": "mestre_tracunhaem_demo_01",
+    "artisan_name": "Oficina Tracunhaem 01",
+    "score_base": 0.90,
+    "avaliacao": 4.8
+  },
+  {
+    "product_id": "prod_exu_couro_12",
+    "nome": "Escultura Unica em Couro",
+    "typology": "arte_em_couro",
+    "creative_pole": "Exu",
+    "mestre_id": "mestre_exu_demo_01",
+    "artisan_name": "Atelie Couro Exu Demo",
+    "score_base": 0.84,
+    "avaliacao": 4.2
+  }
+]

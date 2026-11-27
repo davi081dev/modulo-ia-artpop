@@ -1,228 +1,103 @@
-# AV1 Prática — Módulo de Inteligência Artificial (ArtPop)
+# Modulo de recomendacao ArtPop
 
-<p align="center">
-  <b>Marketplace de Artesanato e Cultura de Pernambuco</b>
-</p>
+Demo de recomendacoes para um marketplace de artesanato pernambucano. O servico usa um catalogo mockado versionado, sem dados pessoais reais, e registra cada consulta ao catalogo em um log JSONL que so recebe novas linhas.
 
----
+## 1. Como instalar e rodar
 
-## 👥 1. Informações da Squad
-* **Nome do Projeto:** ArtPop — Marketplace de Artesanato Pernambucano
-* **Turma:** ADS - Embarque Digital
-* **Grupo / Squad:** ArtPop
-* **Membros do Grupo:**
-  * Luiz Fernando Ramos de Toledo (Líder / Integrador) 
-  * Davi Lucas da Silva Pinheiro (Papel e Rastreabilidade)
-  * Hugo Vinícius de Lima Mendonça (Entendimento dos dados)
-  * Michel dos Santos Serpa (Entendimento do Negócio)
+Requisitos: Python 3.10 ou superior. Na raiz do projeto:
 
----
-
-## 📌 2. Visão Geral do Módulo
-Este repositório contém o **Módulo de Inteligência Artificial** desenvolvido para o ecossistema **ArtPop**. O sistema é focado na valorização dos mestres artesãos e polos criativos pernambucanos (como Caruaru, Tracunhaém e Petrolina), entregando recomendações dinâmicas, tratamento de novos usuários (*Cold Start*) e mecanismos de tolerância a falhas (*Fallback*).
-
----
-
-## ⚙️ 3. Arquitetura e Requisitos Funcionais (Endpoints)
-
-O serviço foi implementado utilizando **BentoML** e expõe 4 endpoints principais mapeados para os requisitos funcionais (RFs) da AV1:
-
-| Requisito Funcional | Endpoint BentoML | Método | Descrição da Funcionalidade |
-| :--- | :--- | :--- | :--- |
-| **RF-01** | `/recomendar_tipologia_regiao` | `POST` | Recomenda peças cruzando a tipologia cultural (ex: cerâmica de barro) e o polo criativo de origem. |
-| **RF-02** | `/recomendar_mestre_artesao` | `POST` | Prioriza e destaca obras exclusivas criadas por um mesmo Mestre Artesão selecionado. |
-| **RF-03** | `/cold_start_populares` | `POST` | Fornece uma lista com as peças mais bem avaliadas para novos visitantes sem histórico prévio. |
-| **RF-04** | `/fallback_cache` | `POST` | Retorna um cache estático estruturado por polo criativo caso o motor principal de IA fique indisponível. |
-
----
-
-## 🛠️ 4. Como Instalar e Executar (Do Zero)
-
-### Pré-requisitos
-* Linux, MacOS ou WSL2 (Ubuntu).
-* Gerenciador de pacotes `uv` e `Python 3.10+`.
-
-### Passo a Passo Local:
-```bash
-# 1. Clonar o repositório
-git clone [https://github.com/davi081dev/modulo-ia-artpop.git](https://github.com/davi081dev/modulo-ia-artpop.git)
-cd modulo-ia-artpop
-
-# 2. Criar o ambiente virtual e instalar dependências com uv
-uv venv
-source .venv/bin/activate
-uv pip install bentoml
-
-# 3. Subir o servidor de IA localmente na porta 3000
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
 bentoml serve service.py:ModuloArtPopService --port 3000
+```
 
-## 4. Casos de Teste e Evidências de Execução (Validação)
-### Para comprovar o funcionamento dos endpoints, execute os comandos curl abaixo em um segundo terminal com o servidor ativo:
-Teste 1: Recomendação por Tipologia e Região (RF-01)
+Em Linux ou macOS, ative o ambiente com `source .venv/bin/activate`. Com o servidor ativo, abra outro terminal para fazer as chamadas de demonstracao.
 
-Comando:
+Endpoints disponiveis:
 
-curl -X 'POST' \
-  'http://localhost:3000/recomendar_tipologia_regiao' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "user_id": "usr_recife_8841",
-    "current_product_id": "prod_caruaru_barro_01",
-    "context": {
-      "typology": "cerâmica_de_barro",
-      "creative_pole": "Caruaru"
-    },
-    "limit": 4
-  }'
+| Endpoint | O que faz |
+| --- | --- |
+| `POST /recomendar_tipologia_regiao` | Recomenda por tipologia ou polo criativo; sem semelhantes, usa o catalogo como alternativa. |
+| `POST /recomendar_mestre_artesao` | Recomenda obras de um mestre. Mestre inexistente retorna `not_found`. |
+| `POST /cold_start_populares` | Mostra itens bem avaliados para quem ainda nao tem historico. |
+| `POST /fallback_cache` | Retorna um item por polo criativo. |
 
-Resultado Esperado:
+## 2. Mini dicionario de dados
 
-{
-  "status": "success",
-  "strategy_applied": "cultural_typology_matching",
-  "recommended_products": [
-    {
-      "product_id": "prod_tracunhaem_barro_04",
-      "artisan_name": "Mestre Nuca",
-      "score": 0.94
-    },
-    {
-      "product_id": "prod_caruaru_vitalino_09",
-      "artisan_name": "Família Vitalino",
-      "score": 0.89
-    }
-  ]
-}
+O arquivo [catalogo.json](./catalogo.json) contem 12 itens ficticios de artesanato; inclui um item sem semelhantes (`prod_exu_couro_12`) para demonstrar a alternativa. Os nomes de atelies/cooperativas e os IDs de mestres tambem sao ficticios, sem dados pessoais reais.
 
-Teste 2: Foco em Mestre Artesão (RF-02)
+| Campo | Significado no negocio |
+| --- | --- |
+| `product_id` | Identificador unico do produto no marketplace. |
+| `nome` | Nome descritivo da peca artesanal. |
+| `typology` | Categoria ou tecnica artesanal, usada para encontrar itens semelhantes. |
+| `creative_pole` | Cidade ou polo de producao, usada para aproximar itens por origem. |
+| `mestre_id` | Identificador do mestre ou cooperativa responsavel pela obra. |
+| `artisan_name` | Nome publico do artesao ou grupo que produziu a peca. |
+| `score_base` | Pontuacao mockada usada como relevancia na recomendacao por tipologia/regiao. |
+| `avaliacao` | Nota de 0 a 5 usada para ordenar recomendacoes de cold start. |
 
-Comando:
+## 3. Funcoes de acesso aos dados
 
-curl -X 'POST' \
-  'http://localhost:3000/recomendar_mestre_artesao' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{"mestre_id": "mestre_vitalino", "limit": 4}'
+As rotas nao abrem o JSON. Elas usam as funcoes de [data_access.py](./data_access.py), que carregam o catalogo e registram cada chamada em `logs/data_access.jsonl`.
 
-Resultado Esperado:
+| Funcao | Uso |
+| --- | --- |
+| `buscar_produto_por_id(product_id, caller=...)` | Confere se o produto existe; identificador ausente gera erro claro. |
+| `buscar_produtos(typology=..., creative_pole=..., caller=...)` | Busca produtos da mesma tipologia ou polo, excluindo o item atual. Sem resultado, devolve lista vazia. |
+| `buscar_produtos_do_mestre(mestre_id, caller=...)` | Busca obras do mestre; mestre sem obras devolve lista vazia. |
+| `listar_produtos_populares(limit, caller=...)` | Ordena por avaliacao e retorna os mais bem avaliados. |
+| `listar_produtos(exclude_product_id=..., caller=...)` | Lista o catalogo para fallback. |
 
-{
-  "status": "success",
-  "strategy_applied": "master_artisan_focus",
-  "mestre_id": "mestre_vitalino",
-  "recommended_products": [
-    {
-      "product_id": "prod_caruaru_barro_01",
-      "artisan_name": "Família Vitalino",
-      "score": 0.98
-    },
-    {
-      "product_id": "prod_caruaru_vitalino_09",
-      "artisan_name": "Família Vitalino",
-      "score": 0.96
-    }
-  ]
-}
+Cada linha do log inclui data/hora, funcao, rota chamadora, parametros identificadores, quantidade e IDs retornados, estado e erro. Nenhum `user_id`, nome de cliente ou dado pessoal e gravado no log. Os erros de arquivo tambem sao registrados e propagados.
 
-Teste 3: Cold Start para Novos Visitantes (RF-03)
+## 4. Gerar o log com tres chamadas
 
-Comando:
+Com o servidor ativo, rode estes comandos em outro terminal do PowerShell. Eles enviam JSON valido sem depender das regras de aspas de `curl.exe`.
 
-curl -X 'POST' \
-  'http://localhost:3000/cold_start_populares' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{"user_id": "usr_novo_1020", "limit": 6}'
+1. Recomendacao por tipologia e polo:
 
-Resultado Esperado:
+```powershell
+$body = @{ user_id = "demo-01"; current_product_id = "prod_caruaru_barro_01"; context = @{ creative_pole = "Caruaru" }; limit = 4 } | ConvertTo-Json -Compress
+Invoke-RestMethod -Uri "http://localhost:3000/recomendar_tipologia_regiao" -Method Post -ContentType "application/json" -Body $body
+```
 
-{
-  "status": "success",
-  "strategy_applied": "cold_start_popular_items",
-  "user_id": "usr_novo_1020",
-  "recommended_products": [
-    {
-      "product_id": "prod_tracunhaem_barro_04",
-      "artisan_name": "Mestre Nuca",
-      "score": 1.0
-    },
-    {
-      "product_id": "prod_caruaru_barro_01",
-      "artisan_name": "Família Vitalino",
-      "score": 0.98
-    },
-    {
-      "product_id": "prod_petrolina_carranca_02",
-      "artisan_name": "Mestre Ana das Carrancas",
-      "score": 0.98
-    },
-    {
-      "product_id": "prod_gloria_mamulengo_08",
-      "artisan_name": "Mestre Zé de Vina",
-      "score": 0.98
-    },
-    {
-      "product_id": "prod_caruaru_vitalino_09",
-      "artisan_name": "Família Vitalino",
-      "score": 0.96
-    },
-    {
-      "product_id": "prod_bezerros_papangu_03",
-      "artisan_name": "Mestre Lula Vassourinha",
-      "score": 0.96
-    }
-  ]
-}
+2. Visitante sem historico (cold start):
 
-Teste 4: Fallback por Cache (RF-04)
+```powershell
+$body = @{ user_id = "demo-sem-historico"; limit = 3 } | ConvertTo-Json -Compress
+Invoke-RestMethod -Uri "http://localhost:3000/cold_start_populares" -Method Post -ContentType "application/json" -Body $body
+```
 
-Comando:
+3. Mestre inexistente (caso de erro esperado e registrado):
 
-curl -X 'POST' \
-  'http://localhost:3000/fallback_cache' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{}'
+```powershell
+$body = @{ mestre_id = "mestre_inexistente"; limit = 4 } | ConvertTo-Json -Compress
+Invoke-RestMethod -Uri "http://localhost:3000/recomendar_mestre_artesao" -Method Post -ContentType "application/json" -Body $body
+```
 
-Resultado Esperado:
+Cada funcao de acesso chamada acrescenta sua propria linha ao log. Confira as ultimas linhas em `logs/data_access.jsonl`; as chamadas seguintes sao acrescentadas, sem apagar as anteriores. Para exercitar os outros casos dificeis, use `prod_exu_couro_12` com `typology: "arte_em_couro"` e `creative_pole: "Exu"` (nao ha semelhantes, entao o servico usa o catalogo como alternativa), ou um `current_product_id` inexistente (a rota retorna erro claro e o acesso e registrado).
 
-{
-  "status": "fallback_ativo",
-  "message": "Serviço principal de IA indisponível. Retornando cache por polo criativo.",
-  "recommended_products": [
-    {
-      "product_id": "prod_caruaru_barro_01",
-      "creative_pole": "Caruaru",
-      "artisan_name": "Família Vitalino"
-    },
-    {
-      "product_id": "prod_tracunhaem_barro_04",
-      "creative_pole": "Tracunhaém",
-      "artisan_name": "Mestre Nuca"
-    },
-    {
-      "product_id": "prod_petrolina_carranca_02",
-      "creative_pole": "Petrolina",
-      "artisan_name": "Mestre Ana das Carrancas"
-    },
-    {
-      "product_id": "prod_pesqueira_renda_05",
-      "creative_pole": "Pesqueira",
-      "artisan_name": "Cooperativa das Rendeiras"
-    },
-    {
-      "product_id": "prod_bezerros_papangu_03",
-      "creative_pole": "Bezerros",
-      "artisan_name": "Mestre Lula Vassourinha"
-    },
-    {
-      "product_id": "prod_ibimirim_madeira_07",
-      "creative_pole": "Ibimirim",
-      "artisan_name": "Mestre Saúba"
-    },
-    {
-      "count": 7
-    }
-  ]
-}
+**Experiencia de alteracao:** faca uma chamada com `current_product_id` igual a `prod_caruaru_barro_01` e `context` igual a `{"creative_pole":"Tracunhaem"}`; anote o `score` de `prod_tracunhaem_barro_04` (`0.94`). Mude somente o `score_base` desse produto no JSON para `0.50` e repita exatamente a mesma chamada: o `score` da resposta tambem sera `0.50`, pois o catalogo e carregado a cada consulta. Restaure o valor original ao final.
+
+## 5. Como ver o resumo
+
+Depois das chamadas, rode na raiz:
+
+```powershell
+python summarize_log.py
+```
+
+O script [summarize_log.py](./summarize_log.py) conta chamadas por funcao e erros, mostra os IDs mais consultados e lista os produtos nunca retornados. O resumo considera todas as chamadas no arquivo, inclusive execucoes anteriores; o log nao e limpo automaticamente.
+
+## 6. Respostas sobre o uso dos dados
+
+- **(a) Qual dado o modulo mais usa?** O catalogo de produtos e central: a recomendacao cruza tipologia e polo criativo, e o cold start ordena pela avaliacao. Os itens mais consultados nesta execucao aparecem no topo do resumo.
+- **(b) Algum dado nunca foi usado — o que isso sugere?** Se algum ID aparecer em `Registros nunca consultados`, ele nao foi retornado nos exemplos, nao significa que seja invalido; pode precisar de mais categorias ou demonstracoes. Uma consulta de fallback percorre o catalogo todo, entao pode deixar essa lista vazia.
+- **(c) Houve erro — por que?** A terceira chamada pede um mestre que nao existe de proposito. A funcao devolve lista vazia, registra `error` e a rota informa `not_found`, sem interromper o servico. Uma busca sem semelhantes tambem registra zero resultados antes do fallback; um identificador de produto inexistente produz um erro claro registrado.
+
+## 7. Declaracao de uso de IA generativa
+
+Esta entrega foi implementada com apoio de IA generativa. Os registros do catalogo sao dados mockados para demonstracao, nao dados pessoais reais.
